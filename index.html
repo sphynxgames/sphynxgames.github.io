@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GORT // The Fake O Incident</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Black+Ops+One&family=IBM+Plex+Mono:wght@400;600;700&display=swap');
+
+    :root {
+      --ink: #d8ffe5;
+      --green: #63ff8f;
+      --acid: #c9ff35;
+      --red: #ff3e4f;
+      --cyan: #40dcff;
+      --void: #020504;
+      --panel: rgba(4, 18, 11, .82);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--void); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--ink);
+      font-family: "IBM Plex Mono", monospace;
+      background:
+        radial-gradient(circle at 75% 15%, rgba(45, 255, 123, .12), transparent 28rem),
+        radial-gradient(circle at 18% 80%, rgba(255, 44, 67, .08), transparent 25rem),
+        #020504;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      opacity: .22;
+      background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(98,255,143,.12) 4px);
+      mix-blend-mode: screen;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 31;
+      box-shadow: inset 0 0 9rem #000;
+    }
+
+    .noise {
+      position: fixed;
+      inset: -80%;
+      z-index: 29;
+      pointer-events: none;
+      opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E");
+      animation: noise .18s steps(2) infinite;
+    }
+
+    .hud {
+      position: fixed;
+      z-index: 40;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: .75rem 1rem;
+      border-bottom: 1px solid rgba(99,255,143,.22);
+      background: rgba(2,5,4,.78);
+      backdrop-filter: blur(12px);
+      text-transform: uppercase;
+      font-size: .7rem;
+      letter-spacing: .12em;
+    }
+
+    .hud strong { color: var(--green); }
+    .hud-controls { display: flex; gap: .5rem; }
+    button {
+      color: var(--green);
+      background: #06100b;
+      border: 1px solid rgba(99,255,143,.45);
+      padding: .55rem .75rem;
+      font: 700 .65rem "IBM Plex Mono", monospace;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    button:hover { color: #001407; background: var(--green); }
+
+    .next-scene {
+      position: absolute;
+      z-index: 10;
+      right: clamp(1.25rem, 5vw, 6rem);
+      bottom: 2rem;
+      min-width: min(21rem, calc(100vw - 2.5rem));
+      padding: 1rem 1.4rem;
+      color: #001407;
+      background: var(--green);
+      border: 2px solid var(--green);
+      box-shadow: 0 0 2rem rgba(99,255,143,.32);
+      font-size: clamp(.75rem, 1.4vw, 1rem);
+      animation: nextPulse 1.8s infinite;
+    }
+    .next-scene:hover { background: var(--acid); border-color: var(--acid); }
+    .next-scene::after { content: "  >>"; }
+
+    .progress {
+      position: fixed;
+      z-index: 45;
+      top: 47px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: rgba(255,255,255,.08);
+    }
+    .progress span { display: block; width: 0; height: 100%; background: var(--green); box-shadow: 0 0 18px var(--green); }
+
+    main { scroll-snap-type: y mandatory; }
+    section {
+      position: relative;
+      min-height: 100svh;
+      padding: 6rem clamp(1.25rem, 5vw, 6rem) 4rem;
+      display: grid;
+      align-items: center;
+      overflow: hidden;
+      scroll-snap-align: start;
+    }
+
+    .chapter {
+      position: absolute;
+      top: 5.3rem;
+      left: clamp(1.25rem, 5vw, 6rem);
+      color: var(--green);
+      font-size: .7rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    .chapter::before { content: "[ "; color: var(--red); }
+    .chapter::after { content: " ]"; color: var(--red); }
+
+    h1, h2, .impact {
+      margin: 0;
+      font-family: "Black Ops One", Impact, sans-serif;
+      font-weight: 400;
+      line-height: .9;
+      text-transform: uppercase;
+      text-wrap: balance;
+    }
+    h1 { font-size: clamp(4rem, 13vw, 11rem); }
+    h2 { font-size: clamp(3rem, 8vw, 8rem); }
+    p { max-width: 62ch; line-height: 1.65; }
+    .green { color: var(--green); text-shadow: 0 0 25px rgba(99,255,143,.38); }
+    .red { color: var(--red); text-shadow: 0 0 25px rgba(255,62,79,.4); }
+    .cyan { color: var(--cyan); }
+    .muted { color: #779383; }
+    .lede { font-size: clamp(.95rem, 1.5vw, 1.25rem); }
+
+    .hero { grid-template-columns: minmax(0, 1.3fr) minmax(260px, .7fr); gap: 5vw; }
+    .kicker { margin-bottom: 1rem; color: var(--acid); letter-spacing: .25em; text-transform: uppercase; }
+    .hero h1 span { display: block; }
+    .hero h1 .vs { font-size: .36em; margin: .2em 0; color: var(--red); letter-spacing: .18em; }
+    .hero-card { position: relative; transform: rotate(2deg); }
+    .hero-card img { width: 100%; display: block; filter: contrast(1.08) saturate(.7) sepia(.15); border: 1px solid var(--green); }
+    .hero-card::before, .evidence::before {
+      content: "TARGET ACQUIRED";
+      position: absolute;
+      z-index: 2;
+      top: -1.1rem;
+      right: .75rem;
+      padding: .35rem .55rem;
+      color: #001507;
+      background: var(--green);
+      font-size: .65rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+    }
+
+    .crawl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: center; }
+    .terminal {
+      min-height: 28rem;
+      padding: 1.25rem;
+      border: 1px solid rgba(99,255,143,.34);
+      background: var(--panel);
+      box-shadow: 0 0 4rem rgba(0,0,0,.7), inset 0 0 4rem rgba(35,255,101,.03);
+      font-size: clamp(.72rem, 1.3vw, .95rem);
+    }
+    .terminal-bar { display: flex; gap: .4rem; padding-bottom: 1rem; color: #71947e; }
+    .dot { width: .65rem; height: .65rem; border-radius: 50%; background: var(--red); }
+    .dot:nth-child(2) { background: #ffd43b; }
+    .dot:nth-child(3) { background: var(--green); }
+    .log { opacity: 0; transform: translateY(8px); margin: .7rem 0; }
+    .active .log { animation: logIn .35s forwards; animation-delay: calc(var(--i) * .34s); }
+    .prompt { color: var(--green); }
+    .warn { color: #ffc84a; }
+
+    .network { min-height: 70vh; display: grid; place-items: center; }
+    .orbit { position: relative; width: min(72vw, 720px); aspect-ratio: 1; border: 1px solid rgba(99,255,143,.16); border-radius: 50%; }
+    .orbit::before, .orbit::after { content: ""; position: absolute; inset: 18%; border: inherit; border-radius: inherit; }
+    .orbit::after { inset: 36%; }
+    .node {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: clamp(85px, 14vw, 140px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid var(--green);
+      background: #031108;
+      color: var(--green);
+      text-align: center;
+      font-size: .72rem;
+      box-shadow: 0 0 2rem rgba(99,255,143,.15);
+    }
+    .node.center { inset: 50% auto auto 50%; transform: translate(-50%,-50%); }
+    .node.quest { top: 7%; right: 8%; }
+    .node.pc { bottom: 7%; left: 8%; }
+    .beam { position: absolute; left: 50%; top: 50%; width: 38%; height: 2px; transform-origin: left center; background: linear-gradient(90deg,var(--green),transparent); }
+    .beam.one { transform: rotate(-38deg); }
+    .beam.two { transform: rotate(142deg); background: linear-gradient(90deg,var(--red),transparent); }
+    .cut { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+    .cut span { opacity: 0; padding: .5rem 1rem; color: #fff; background: var(--red); font-weight: 700; transform: rotate(-8deg) scale(2); }
+    .active .cut span { animation: slam .45s 1.9s forwards; }
+
+    .taunt { text-align: center; background: radial-gradient(circle, rgba(255,62,79,.14), transparent 45%); }
+    .taunt h2 { max-width: 12ch; margin: auto; }
+    .taunt .stamp { display: inline-block; margin-top: 2rem; padding: .5rem 1rem; border: 4px solid var(--red); color: var(--red); font: 2rem "Black Ops One"; transform: rotate(-5deg); }
+
+    .reveal { background: radial-gradient(circle at center, rgba(99,255,143,.12), transparent 35%); }
+    .reveal-grid { display: grid; grid-template-columns: 1fr minmax(240px, .75fr); gap: 4vw; align-items: center; }
+    .version { margin: 2rem 0; font-size: clamp(1.2rem, 3vw, 2.5rem); word-break: break-all; }
+    .version code { display: block; margin-top: .5rem; padding: 1rem; border-left: 3px solid currentColor; background: rgba(0,0,0,.45); }
+    .fake-o { display: inline-block; position: relative; color: var(--red); animation: pulse 1s infinite; }
+    .fake-o::after { content: "GREEK OMICRON  CE BF"; position: absolute; left: 50%; bottom: 120%; width: max-content; transform: translateX(-50%); font-size: .58rem; letter-spacing: .08em; }
+    .evidence { position: relative; padding: 1rem; border: 1px solid var(--green); background: #060b08; transform: rotate(-1.5deg); }
+    .evidence::before { content: "HEX EVIDENCE"; }
+    .evidence img { display: block; width: 100%; image-rendering: pixelated; }
+
+    .breach { grid-template-columns: minmax(0, 1fr) minmax(260px, 430px); gap: 5vw; }
+    .breach img { width: 100%; border: 1px solid var(--red); filter: saturate(.75) contrast(1.15); }
+    .checklist { margin: 2rem 0; padding: 0; list-style: none; }
+    .checklist li { margin: .65rem 0; }
+    .checklist li::before { content: "> "; color: var(--green); }
+
+    .finale { text-align: center; background: radial-gradient(circle at 50% 65%, rgba(74,255,130,.2), transparent 30%); }
+    .finale h2 { max-width: 13ch; margin: auto; }
+    .finale .big-o { font-size: 1.2em; color: var(--red); display: inline-block; animation: glitch 1.4s infinite; }
+    .status { margin: 3rem auto 0; width: min(700px,100%); padding: 1rem; border: 1px solid var(--green); color: var(--green); background: rgba(0,20,8,.65); }
+    .status::before { content: "● "; animation: blink .7s infinite; }
+
+    .active h1, .active h2 { animation: titleIn .7s cubic-bezier(.2,.9,.2,1) both; }
+    .active .hero-card, .active .evidence, .active .breach img { animation: imageIn .8s .25s both; }
+
+    @keyframes titleIn { from { opacity: 0; transform: translateY(50px) skewY(2deg); filter: blur(8px); } }
+    @keyframes imageIn { from { opacity: 0; transform: scale(.86) rotate(5deg); filter: blur(10px); } }
+    @keyframes logIn { to { opacity: 1; transform: none; } }
+    @keyframes slam { to { opacity: 1; transform: rotate(-8deg) scale(1); } }
+    @keyframes pulse { 50% { text-shadow: 0 0 25px var(--red); transform: scale(1.1); } }
+    @keyframes blink { 50% { opacity: .1; } }
+    @keyframes glitch { 0%,90%,100% { transform: none; } 92% { transform: translate(-7px,2px); } 94% { transform: translate(5px,-2px); } 96% { transform: skewX(18deg); } }
+    @keyframes noise { 0% { transform: translate(1%,1%); } 50% { transform: translate(-1%,2%); } 100% { transform: translate(2%,-1%); } }
+    @keyframes nextPulse { 50% { box-shadow: 0 0 3.2rem rgba(99,255,143,.68); transform: translateX(4px); } }
+
+    @media (max-width: 760px) {
+      .hud .case { display: none; }
+      .hero, .crawl-grid, .reveal-grid, .breach { grid-template-columns: 1fr; }
+      .hero { padding-top: 7rem; }
+      .hero-card { width: min(75vw, 380px); justify-self: end; }
+      .terminal { min-height: 24rem; }
+      .orbit { width: 92vw; }
+      .reveal-grid, .breach { gap: 2rem; }
+      .evidence { width: min(70vw, 330px); justify-self: center; }
+      .breach img { width: min(80vw, 400px); justify-self: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+  <header class="hud">
+    <div><strong>GORT INTELLIGENCE</strong> <span class="case">// CASE 20210827</span></div>
+    <div id="sceneLabel">SCENE 01 / 07</div>
+    <div class="hud-controls"><button id="sound">Sound: Armed</button></div>
+  </header>
+  <div class="progress"><span id="progress"></span></div>
+
+  <main>
+    <section class="hero active" data-scene="THE REVIVAL">
+      <span class="chapter">01 // The revival</span>
+      <div>
+        <div class="kicker">A Meownet incident report</div>
+        <h1><span class="green">Gort Skid Team</span><span class="vs">versus</span><span>the Photon Multiverse</span></h1>
+        <p class="lede">PC and Quest shared one revival. Then player-ID spoofing, Unity Explorer, MITM proxies and relentless API poking turned the lobby into a live-fire laboratory.</p>
+      </div>
+      <figure class="hero-card"><img src="assets/gort-vr.png" alt="Gort team avatar inside Meownet"></figure>
+      <button class="next-scene">Next transmission</button>
+    </section>
+
+    <section data-scene="PC BUILD SEIZED">
+      <span class="chapter">02 // PC build seized</span>
+      <div class="crawl-grid">
+        <div>
+          <h2>They took <span class="red">PC</span> away.</h2>
+          <p class="lede">Meownet first discontinued the PC build and shut off its login. The launcher said the story was over. Gort Team treated that as a suggestion.</p>
+          <p>They bypassed the disabled login, replayed the surviving API flow and brought the abandoned client back online. For a moment, PC could still cross into the same Photon rooms as Quest.</p>
+        </div>
+        <div class="terminal">
+          <div class="terminal-bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i>&nbsp; gort@multiverse</div>
+          <div class="log warn" style="--i:1">[!] PC distribution discontinued</div>
+          <div class="log warn" style="--i:2">[!] legacy login disabled</div>
+          <div class="log" style="--i:3"><span class="prompt">$</span> bypass-login --legacy-client</div>
+          <div class="log" style="--i:4">[+] API session restored</div>
+          <div class="log" style="--i:5"><span class="prompt">$</span> bridge --quest-bearer-token</div>
+          <div class="log" style="--i:6">[+] PC client authenticated</div>
+          <div class="log" style="--i:7">[+] entering shared Photon rooms...</div>
+        </div>
+      </div>
+      <button class="next-scene">Next: Quest updates</button>
+    </section>
+
+    <section data-scene="THE PC BLACKOUT">
+      <span class="chapter">03 // The blackout</span>
+      <div class="network">
+        <div style="position:absolute;top:8.5rem;left:clamp(1.25rem,5vw,6rem);max-width:38rem;z-index:3">
+          <h2 style="font-size:clamp(2.5rem,6vw,5rem)">Then Quest <span class="red">updated.</span></h2>
+          <p>The API still worked and both clients still carried the same Photon App IDs. But Quest quietly moved to a different Photon AppVersion. PC could log in, yet its room list became an empty universe.</p>
+        </div>
+        <div class="orbit">
+          <div class="beam one"></div><div class="beam two"></div>
+          <div class="node center">MEOWNET<br>API</div>
+          <div class="node quest">QUEST<br><span class="green">ONLINE</span></div>
+          <div class="node pc">PC<br><span class="red">DISCONTINUED</span></div>
+          <div class="cut"><span>PC BUILD CUT OFF</span></div>
+        </div>
+      </div>
+      <button class="next-scene">Next: the taunting</button>
+    </section>
+
+    <section class="taunt" data-scene="PATCHED BY MATH">
+      <span class="chapter">04 // Fifteen minutes of defeat</span>
+      <div>
+        <h2>“Patched by <span class="red">Mathie &amp; CGB</span>.”</h2>
+        <p style="margin:2rem auto">Login bypassed. API healthy. Same server. Same Photon App IDs. Yet the Quest rooms simply did not exist from PC.</p>
+        <div class="stamp">ACCESS DENIED</div>
+      </div>
+      <button class="next-scene">Next: inspect the bytes</button>
+    </section>
+
+    <section class="reveal" data-scene="THE FAKE O">
+      <span class="chapter">05 // The impossible byte</span>
+      <div class="reveal-grid">
+        <div>
+          <h2>The <span class="red">O</span> was fake.</h2>
+          <p class="lede">The App ID never changed. The host never changed. The room universe changed by one microscopic, visually perfect lie.</p>
+          <div class="version muted">PC / ASCII<code>20210827_prod</code></div>
+          <div class="version green">QUEST / HOMOGLYPH<code>20210827_pr<span class="fake-o">ο</span>d</code></div>
+          <p><span class="red">6F</span> became <span class="green">CE BF</span>. Latin <strong>o</strong> became Greek <strong>omicron</strong>. Photon saw two different AppVersions and split the rooms into separate realities.</p>
+        </div>
+        <figure class="evidence"><img src="assets/greek-o-proof.png" alt="Hex evidence showing the Greek omicron bytes CE BF"></figure>
+      </div>
+      <button class="next-scene">Next: counter-patch</button>
+    </section>
+
+    <section class="breach" data-scene="REPATCH">
+      <span class="chapter">06 // Counter-patch</span>
+      <div>
+        <h2><span class="green">Repatch.</span><br>Reconnect.<br>Return.</h2>
+        <ul class="checklist">
+          <li>Rewrite the PC Photon route</li>
+          <li>Clone the exact Quest AppVersion bytes</li>
+          <li>Bridge authentication with Quest bearer tokens</li>
+          <li>Enter the hidden room namespace</li>
+        </ul>
+        <p class="lede">Fifteen minutes after the victory lap, the supposedly patched skid team crossed back into the Quest Photon multiverse.</p>
+      </div>
+      <img src="assets/gort.gif" alt="Gort celebrating the return">
+      <button class="next-scene">Next: final transmission</button>
+    </section>
+
+    <section class="finale" data-scene="MULTIVERSE RESTORED">
+      <span class="chapter">07 // End transmission</span>
+      <div>
+        <h2>Never trust an <span class="big-o">O</span> you haven't hexed.</h2>
+        <p style="margin:2rem auto">The servers were never gone. The universe was hiding behind two bytes.</p>
+        <div class="status">GORT TEAM // PRESENT IN QUEST PHOTON // CONNECTION RESTORED</div>
+        <button id="replay" style="margin-top:2rem">Replay incident</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const sections = [...document.querySelectorAll('section')];
+    const progress = document.querySelector('#progress');
+    const sceneLabel = document.querySelector('#sceneLabel');
+    const soundButton = document.querySelector('#sound');
+    let current = 0;
+    let audio;
+    let soundEnabled = true;
+
+    const activate = (index, scroll = true) => {
+      current = Math.max(0, Math.min(index, sections.length - 1));
+      sections.forEach((section, i) => section.classList.toggle('active', i === current));
+      sceneLabel.textContent = `SCENE ${String(current + 1).padStart(2, '0')} / ${String(sections.length).padStart(2, '0')} // ${sections[current].dataset.scene}`;
+      progress.style.width = `${((current + 1) / sections.length) * 100}%`;
+      if (scroll) sections[current].scrollIntoView({ behavior: 'smooth' });
+      beep(150 + current * 42, .08);
+    };
+
+    const beep = (frequency, duration) => {
+      if (!soundEnabled || !audio) return;
+      const osc = audio.createOscillator();
+      const gain = audio.createGain();
+      osc.type = 'square'; osc.frequency.value = frequency;
+      gain.gain.setValueAtTime(.025, audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + duration);
+      osc.connect(gain).connect(audio.destination); osc.start(); osc.stop(audio.currentTime + duration);
+    };
+
+    soundButton.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled && !audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      soundButton.textContent = soundEnabled ? 'Sound: On' : 'Sound: Off';
+      beep(440, .12);
+    });
+
+    const unlockSound = () => {
+      if (soundEnabled && !audio) {
+        audio = new (window.AudioContext || window.webkitAudioContext)();
+        soundButton.textContent = 'Sound: On';
+      }
+    };
+
+    document.querySelectorAll('.next-scene').forEach((button, index) => {
+      button.addEventListener('click', () => {
+        unlockSound();
+        activate(index + 1);
+      });
+    });
+
+    document.querySelector('#replay').addEventListener('click', () => activate(0));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') activate(current + 1);
+      if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') activate(current - 1);
+      if (event.key === 'Enter') { unlockSound(); activate(current + 1); }
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.find(entry => entry.isIntersecting);
+      if (visible) activate(sections.indexOf(visible.target), false);
+    }, { threshold: .65 });
+    sections.forEach(section => observer.observe(section));
+  </script>
+</body>
+</html>
